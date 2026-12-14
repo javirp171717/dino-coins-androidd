@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Dino Coins APK
 
 on:
   workflow_dispatch:
@@ -11,15 +11,39 @@ jobs:
       - name: Descargar proyecto
         uses: actions/checkout@v4
 
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Instalar Capacitor
+        run: npm install @capacitor/core @capacitor/cli @capacitor/android
+
+      - name: Crear proyecto web
+        run: npm run build
+
+      - name: Preparar Android
+        run: |
+          npx cap add android
+          npx cap sync android
+
       - name: Configurar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-      - name: Configurar Android
-        uses: android-actions/setup-android@v3
-
-      - name: Crear APK
+      - name: Compilar APK
         run: |
-          echo "Preparando proyecto Android"
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dino-Coins-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
