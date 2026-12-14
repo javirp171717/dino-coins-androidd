@@ -1,5 +1,5 @@
 
-name: Build Dino Coins AAB
+name: Build Dino Coins APK and AAB
 
 on:
   workflow_dispatch:
@@ -37,14 +37,21 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Compilar AAB
+      - name: Compilar APK
         run: |
           cd android
           chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Compilar AAB
+        run: |
+          cd android
           ./gradlew bundleRelease
 
-      - name: Guardar AAB
+      - name: Guardar APK y AAB
         uses: actions/upload-artifact@v4
         with:
-          name: Dino-Coins-AAB
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          name: Dino-Coins-APK-y-AAB
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
