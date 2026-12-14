@@ -1,4 +1,5 @@
-name: Build Dino Coins APK
+
+name: Build Dino Coins AAB
 
 on:
   workflow_dispatch:
@@ -16,6 +17,12 @@ jobs:
         with:
           node-version: 20
 
+      - name: Configurar Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
       - name: Instalar dependencias
         run: npm install
 
@@ -30,20 +37,14 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Configurar Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Compilar APK
+      - name: Compilar AAB
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew bundleRelease
 
-      - name: Guardar APK
+      - name: Guardar AAB
         uses: actions/upload-artifact@v4
         with:
-          name: Dino-Coins-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Dino-Coins-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
